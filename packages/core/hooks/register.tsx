@@ -2,7 +2,16 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Clips } from '../types'
-import { COPY_ALL_GAP_MS, type Ignored, clipLine, clipShown, offers, quiet } from './clip'
+import {
+  COPY_ALL_GAP_MS,
+  type Ignored,
+  aged,
+  clipLine,
+  clipShown,
+  merged,
+  offers,
+  quiet,
+} from './clip'
 
 const clips = atom({ plugin: 'tt', key: 'clips' } as const, [] as Clips)
 
@@ -28,7 +37,7 @@ async function copyOffers($: EngineInterface, texts: string[], surface: Surface)
 
 export const register: Register = on => {
   on('turn.start', async ($, e, next) => {
-    if (e.agentId === undefined) await update($, clips, () => [])
+    if (e.agentId === undefined) await update($, clips, aged)
     return next(e)
   })
 
@@ -40,7 +49,7 @@ export const register: Register = on => {
     const now = await $.clock.now()
     if (!found.length || quiet(ignored, now)) return ran
     ignored = { offers: ignored.offers + 1, lastMs: now }
-    await update($, clips, () => found)
+    await update($, clips, older => merged(found, older))
     return ran
   })
 
@@ -48,7 +57,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     if (e.props.hasSurvey || e.props.isWorking) return below
-    const texts = (await read($, clips)).slice(0, e.props.maxRows - 1)
+    const texts = (await read($, clips)).slice(0, e.props.maxRows - 1).map(clip => clip.text)
     if (!texts.length) return below
 
     const { Box, Text, Button } = $.ui.resolve(e)

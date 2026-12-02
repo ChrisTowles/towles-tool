@@ -60,9 +60,12 @@ delete the task from towles-tool.
 `hooks/register.tsx` is a Claude Code mod. When a turn ends with an answer, it
 offers each `! <command>` Claude handed you to run in the prompt: a line,
 indented or inside a fence, that opens with `! `, or an inline code span that
-does. Each keeps its `! `, so a paste runs it in bash mode. SHAs, paths, links
-and identifiers are never offered, nor is a message with no such command;
-offers are deduplicated, at most three, with no model call.
+does; inside a shell fence the space may be missing (`!sudo apt upgrade`). Each
+keeps its `! `, so a paste runs it in bash mode. SHAs, paths, links and
+identifiers are never offered, nor is a command elided with `…` or a
+`<placeholder>`, nor a message
+with no such command; offers are deduplicated, at most three, with no model
+call.
 
 ```
 1:  copy  ! gh pr merge 9 --squash --admin   a: copy all
@@ -72,8 +75,10 @@ offers are deduplicated, at most three, with no model call.
 The rows sit at the bottom of the band above the prompt, under anything another
 mod draws there. A digit in the empty prompt (or a
 click) copies that one; `a`, with the band focused, copies all of them in order,
-apart enough that a clipboard manager keeps each entry. The offer clears when
-the next turn starts. A session whose last three offers went uncopied is left
+apart enough that a clipboard manager keeps each entry. The nth offer lasts n
+turns: of three, the first clears when the next turn starts, the second a turn
+later, the third a turn after that. A new answer's offers go on top of the ones
+still up. A session whose last three offers went uncopied is left
 alone until you copy one, with a single probe every 30 minutes.
 
 `hooks/clip.ts` is the pure logic `tests/` covers:

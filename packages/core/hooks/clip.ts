@@ -1,3 +1,5 @@
+import type { Clip } from '../types'
+
 const MAX_OFFERS = 3
 const SHOWN_CHARS = 40
 /** Offers a session may leave uncopied before it goes quiet. */
@@ -7,23 +9,43 @@ export const QUIET_MS = 30 * 60 * 1000
 /** Apart enough that a clipboard manager records each write as its own entry. */
 export const COPY_ALL_GAP_MS = 400
 
-/** The command after a leading `! `, or `null` when `text` does not open with one. */
-function bang(text: string): string | null {
-  const command = text.trimStart().startsWith('! ') ? text.trimStart().slice(2).trim() : ''
-  return command || null
+/** The command after a leading `! `, or `null` when `text` does not open with one. A `tight`
+ * line, in a shell fence, may drop the space: `!sudo apt upgrade`. */
+function bang(text: string, tight = false): string | null {
+  const line = text.trimStart()
+  const opens = line.startsWith('! ') || (tight && /^![a-z~./]/.test(line))
+  return (opens && line.slice(1).trim()) || null
 }
 
-/** The `! <command>`s the answer hands the user, in order, deduplicated, at most three. A
- * command is a line (indented, or inside a fence) that opens with `! `, or an inline code
- * span that does; a trailing `\` continues it onto the next line. Each keeps its `! `, so a
- * paste into the prompt runs it in bash mode. */
+/** Fence languages whose lines are shell. */
+const SHELL_FENCES = new Set(['', 'sh', 'bash', 'zsh', 'shell', 'console', 'text'])
+
+/** `! git branch -D …` or `! ssh-copy-id <host>`: not spelled out, so a paste cannot run it. */
+const elided = (command: string): boolean => /…|(^|\s)\.\.\.(\s|$)|<[A-Za-z][\w-]*>/.test(command)
+
+/** The first three items with distinct keys, in order. */
+function firstDistinct<T>(items: T[], key: (item: T) => string): T[] {
+  const out: T[] = []
+  for (const item of items) {
+    if (out.length < MAX_OFFERS && !out.some(o => key(o) === key(item))) out.push(item)
+  }
+  return out
+}
+
+/** The `! <command>`s the answer hands the user, in order, deduplicated, at most three: a
+ * line or inline code span opening with `! `, a trailing `\` continuing it. Each keeps its
+ * `! `, so a paste into the prompt runs it in bash mode. */
 export function offers(answer: string): string[] {
   const found: string[] = []
   const lines = answer.split('\n')
+  let fence: string | null = null
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!.trim()
-    if (line.startsWith('```') || line.startsWith('~~~')) continue
-    let command = bang(line)
+    if (line.startsWith('```') || line.startsWith('~~~')) {
+      fence = fence === null ? line.slice(3).trim().toLowerCase() : null
+      continue
+    }
+    let command = bang(line, fence !== null && SHELL_FENCES.has(fence))
     if (command) {
       while (command.endsWith('\\') && i + 1 < lines.length) command += `\n${lines[++i]!.trimEnd()}`
       found.push(command)
@@ -31,13 +53,17 @@ export function offers(answer: string): string[] {
       found.push(...line.split('`').filter((_, n) => n % 2 === 1).flatMap(span => bang(span) ?? []))
     }
   }
-  const out: string[] = []
-  for (const command of found) {
-    const text = `! ${command.trimEnd()}`
-    if (out.length < MAX_OFFERS && !out.includes(text)) out.push(text)
-  }
-  return out
+  const runnable = found.filter(command => !elided(command)).map(command => `! ${command.trimEnd()}`)
+  return firstDistinct(runnable, text => text)
 }
+
+/** A turn started: each offer has one turn fewer, and a spent one goes. */
+export const aged = (clips: Clip[]): Clip[] =>
+  clips.map(clip => ({ ...clip, turns: clip.turns - 1 })).filter(clip => clip.turns > 0)
+
+/** A new answer's offers (the nth lasts n turns) lead the older ones still alive. */
+export const merged = (found: string[], older: Clip[]): Clip[] =>
+  firstDistinct([...found.map((text, i) => ({ text, turns: i + 1 })), ...older], clip => clip.text)
 
 /** The offer flattened to one band row. */
 export const clipLine = (offer: string): string => offer.trim().replace(/\s+/g, ' ')

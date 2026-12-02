@@ -1,11 +1,12 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 
-import { QUIET_MS, clipShown, offers, quiet } from '../hooks/clip'
+import { QUIET_MS, aged, clipShown, merged, offers, quiet } from '../hooks/clip'
 
 const BAND = {
   component: 'AbovePrompt',
   props: {
     hasSurvey: false,
+    isCollapsed: false,
     isWorking: false,
     maxRows: 4,
     bodyColumns: 120,
@@ -43,6 +44,22 @@ describe('offers', () => {
     }
   })
 
+  test('a shell fence line may drop the space after its bang', async () => {
+    expect(offers('```\n!sudo apt -f install -y\n```')).toEqual(['! sudo apt -f install -y'])
+    expect(offers('```bash\n!sudo apt upgrade -y\n```')).toEqual(['! sudo apt upgrade -y'])
+    expect(offers('```ts\n!folderBusy && run()\n```')).toEqual([])
+    expect(offers('!sudo apt upgrade -y')).toEqual([])
+    expect(offers('Use `!folderBusy` here.')).toEqual([])
+  })
+
+  test('an elided or placeholder command is not offered', async () => {
+    expect(offers('Run `! git branch -D …` or `! sudo ...` yourself.')).toEqual([])
+    expect(offers('Run `! bun …/set-signing-secrets.ts` again.')).toEqual([])
+    expect(offers('Run `! git diff a...b`.')).toEqual(['! git diff a...b'])
+    expect(offers('Type `! <command>`, or `! ssh-copy-id <your-user>@<ip>`.')).toEqual([])
+    expect(offers('Run `! sort < in.txt > out.txt 2>&1`.')).toEqual(['! sort < in.txt > out.txt 2>&1'])
+  })
+
   test('continued lines stay one command', async () => {
     expect(offers('```\n! cargo test \\\n  -p tt-mcp\n```')).toEqual(['! cargo test \\\n  -p tt-mcp'])
   })
@@ -52,6 +69,18 @@ describe('offers', () => {
       '! a one',
       '! b two',
       '! c three',
+    ])
+  })
+
+  test('the nth offer lasts n turns, and a new answer leads the older survivors', async () => {
+    const found = merged(['! a', '! b', '! c'], [])
+    expect(aged(found).map(c => c.text)).toEqual(['! b', '! c'])
+    expect(aged(aged(found)).map(c => c.text)).toEqual(['! c'])
+    expect(aged(aged(aged(found)))).toEqual([])
+    expect(merged(['! c', '! d'], aged(found))).toEqual([
+      { text: '! c', turns: 1 },
+      { text: '! d', turns: 2 },
+      { text: '! b', turns: 1 },
     ])
   })
 
@@ -68,7 +97,7 @@ describe('offers', () => {
 })
 
 describe('mod', () => {
-  test('a finished turn offers its commands under the band; a digit copies, the next turn clears', async ($, on) => {
+  test('a finished turn offers its commands under the band; a digit copies; the nth lasts n turns', async ($, on) => {
     const clock = mock.clock(on)
     const copied: string[] = []
     const toasts: string[] = []
@@ -105,7 +134,14 @@ describe('mod', () => {
     await $.turn.start({ text: 'next', turnId: 't2' } as never)
     const after = await $.ui.mount({ plugin: 'tt', surface: 'terminal', ...BAND })
     expect(await after.find({ text: ' ! gh pr merge 9 --squash --admin' })).toBe(undefined)
+    expect(await after.find({ text: ' ! bun run e2e' })).toBeDefined()
     expect(await after.find({ text: 'beneath' })).toBeDefined()
     await after.unmount()
+
+    await $.turn.start({ text: 'again', turnId: 't3' } as never)
+    const later = await $.ui.mount({ plugin: 'tt', surface: 'terminal', ...BAND })
+    expect(await later.find({ text: ' ! bun run e2e' })).toBe(undefined)
+    expect(await later.find({ text: 'beneath' })).toBeDefined()
+    await later.unmount()
   })
 })
