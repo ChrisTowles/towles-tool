@@ -162,7 +162,7 @@ JSON has no comments, so the reasons behind its non-obvious fields live here.
   script runner: `scripts/*.mjs` and the WebdriverIO e2e suite run on Node.
 - **`trustedDependencies` is deliberately empty.** `bun install` blocks
   edgedriver's postinstall (an Edge WebDriver download); e2e drives WebKitGTK
-  via `webkit2gtk-driver`, so the "Blocked 1 postinstall" line is expected.
+  via `webkitgtk-webdriver`, so the "Blocked 1 postinstall" line is expected.
   Don't `bun pm trust` it.
 - **`overrides` force past a parent's stale pin; drop each when upstream
   catches up.** `@wdio/native-utils` 2.5.0 fixes `@wdio/tauri-service`'s broken

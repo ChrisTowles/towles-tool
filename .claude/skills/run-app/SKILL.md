@@ -17,7 +17,7 @@ Paths below are relative to the repo/task root.
   version → build fails in `tt-vt`, not `tt-app`.
 - **Linux only:**
   ```bash
-  sudo apt-get install -y libwebkit2gtk-4.1-dev webkit2gtk-driver
+  sudo apt-get install -y libwebkit2gtk-4.1-dev webkitgtk-webdriver  # before 26.04: webkit2gtk-driver
   ```
 - `bun install` at the repo root.
 
