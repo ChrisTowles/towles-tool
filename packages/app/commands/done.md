@@ -13,8 +13,9 @@ never fall back to `task_delete`.
    protection blocks. A PR that had already merged counts as landed. The
    one stop to carry on past is "has no PR" when `state` showed nothing
    uncommitted and no commits ahead: there was no work to land, and
-   `task_done` judges the rest. If the `tt` plugin isn't installed, tell me
-   and stop.
+   `task_done` judges the rest. If it left the PR to the repo's own merge
+   queue and the PR hasn't merged, stop there: the task isn't done until it
+   has. If the `tt` plugin isn't installed, tell me and stop.
 2. **Finish the task:** call the `task_done` MCP tool with `dir` set to
    `git rev-parse --show-toplevel` and `summary` set to a few lines on what
    shipped (PR number, merge commit, anything still open). Say everything

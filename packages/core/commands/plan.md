@@ -7,7 +7,11 @@ Write an implementation plan in HTML, but lead with the decisions I'm most likel
 to tweak: data model changes, new type interfaces, and anything user-facing. Bury
 the mechanical work at the bottom, I trust you on that part.
 
-Then, while implementing, keep an implementation-notes.md file. If you hit an edge
+Save the plan in your scratchpad, not the repo, unless the repo has a place for
+plans.
+
+Then, while implementing, keep an implementation-notes.md file beside it, and put
+what matters from it in the PR description. If you hit an edge
 case that forces you to deviate from the plan, pick the conservative option, log it
 under "Deviations", and keep going.
 

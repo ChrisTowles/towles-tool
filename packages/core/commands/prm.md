@@ -8,6 +8,13 @@ command is my permission for an admin merge: `pr.sh merge` retries once with
 `--admin` when branch protection refuses, though checks still have to pass.
 If any step prints `STOP:`, tell me that line and its `FIX:` line and stop.
 
+**A repo with its own merge queue** (`scripts/merge-queue.ts` at its root) never
+gets `pr.sh merge` or an admin merge. Do what its CLAUDE.md asks before a PR is
+ready, then steps 1 and 2, then update the PR's body with `pr.sh open`, and for
+step 3 run `bun scripts/merge-queue.ts --pr <n>` once. If it exits 1, tell me
+its reason and that the PR has not merged yet: the queue takes it from there, so
+don't poll or retry.
+
 1. Follow `/tt:pr`'s steps: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/pr.sh state`,
    then `pr.sh branch` if on the default branch, commit what belongs, write
    the body file and run `pr.sh open`. If `state` shows nothing
