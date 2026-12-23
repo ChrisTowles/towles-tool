@@ -39,7 +39,7 @@ jobs:
           - runner: ubuntu-24.04-arm
             name: linux-arm64
             wrapper: ""
-          - runner: macos-14
+          - runner: macos-15
             name: darwin-arm64
             wrapper: ""
     runs-on: ${{ matrix.runner }}
@@ -152,7 +152,7 @@ jobs:
             name: linux-x64
           - runner: ubuntu-24.04-arm
             name: linux-arm64
-          - runner: macos-14
+          - runner: macos-15
             name: darwin-arm64
     runs-on: ${{ matrix.runner }}
     steps:
