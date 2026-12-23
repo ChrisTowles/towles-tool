@@ -178,7 +178,7 @@ cmd_open() {
 # Checks can take a few seconds to register after a push; a repo with no
 # workflows never gets any, and waiting for them would hang.
 wait_for_checks() {
-  local number=$1 out
+  local number=$1 out watched failed
   [ -d .github/workflows ] || { echo "checks: none (no workflows)"; return; }
   for _ in 1 2 3 4 5 6; do
     out=$(gh pr checks "$number" 2>&1)
@@ -189,11 +189,16 @@ wait_for_checks() {
     echo "checks: none reported"
     return
   fi
-  if gh pr checks "$number" --watch --fail-fast --interval 15 >/dev/null 2>&1; then
+  # gh exits 0 when a check was cancelled (no runner free, say) though it lists
+  # it as "fail", so passing takes both a clean exit and no such row.
+  gh pr checks "$number" --watch --fail-fast --interval 15 >/dev/null 2>&1
+  watched=$?
+  failed=$(gh pr checks "$number" 2>/dev/null | awk -F'\t' '$2=="fail"{print $1}' | paste -sd, -)
+  if [ "$watched" -eq 0 ] && [ -z "$failed" ]; then
     echo "checks: passed"
     return
   fi
-  stop "checks failed on #$number: $(gh pr checks "$number" 2>/dev/null | awk -F'\t' '$2=="fail"{print $1}' | paste -sd, -)" \
+  stop "checks failed or were cancelled on #$number: $failed" \
     "Fix them and push (/pr), then run /prm again."
 }
 
