@@ -101,8 +101,9 @@ two plugins you install separately:
 - **`tt`** ([`packages/core`](packages/core/README.md)) — the map-vs-territory
   workflow commands: `/tt:blindspot`, `/tt:brainstorm`, `/tt:interview`,
   `/tt:references` before implementation, `/tt:plan` during, `/tt:pitch`,
-  `/tt:comprehend`, `/tt:memories`, `/tt:handoff` after, and `/tt:pr`/`/tt:prm`
-  to land the work. Its mod offers each `! <command>` Claude hands you as a copy
+  `/tt:comprehend`, `/tt:memories`, `/tt:handoff` after, `/tt:conflicts` and
+  `/tt:prune` to clean up your instructions, and `/tt:pr`/`/tt:prm` to land the
+  work. Its mod offers each `! <command>` Claude hands you as a copy
   row above the prompt. Needs nothing else installed.
 - **`towles-tool-app`** ([`packages/app`](packages/app/README.md)) — bridges
   Claude Code to the desktop app: its MCP server over loopback HTTP (board

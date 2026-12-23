@@ -83,6 +83,13 @@ pr_field() {
   gh pr view "$1" --json "$2" -q ".$2" 2>/dev/null
 }
 
+# REST, not `gh pr edit`: gh 2.46 still queries Projects (classic)
+# there, which GitHub is removing, and the edit fails.
+pr_edit() {
+  local number=$1 body=$2 title=${3:-}
+  gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -F "body=@$body" ${title:+-f "title=$title"} >/dev/null
+}
+
 cmd_state() {
   local branch default ahead pr
   default=$(default_branch)
@@ -149,7 +156,7 @@ cmd_open() {
 
   number=$(gh pr view "$branch" --json number,state -q 'select(.state=="OPEN") | .number' 2>/dev/null)
   if [ -n "$number" ]; then
-    gh pr edit "$number" --title "$title" --body-file "$body" >/dev/null || exit 1
+    pr_edit "$number" "$body" "$title" || exit 1
     echo "pr: #$number updated"
   else
     base=$(stacked_base "$branch" "$default")
@@ -228,7 +235,7 @@ cmd_merge() {
   if [ "$state" = "MERGED" ]; then
     commit=$(gh pr view "$number" --json mergeCommit -q '.mergeCommit.oid' 2>/dev/null)
     echo "pr: #$number already merged as ${commit:0:7}"
-    [ -n "$body" ] && gh pr edit "$number" --body-file "$body" >/dev/null
+    [ -n "$body" ] && pr_edit "$number" "$body"
     cleanup_local "$branch" "$default" "$head_oid"
     return
   fi
@@ -236,7 +243,7 @@ cmd_merge() {
   [ "$(git rev-parse HEAD)" = "$head_oid" ] || stop "local $branch differs from the PR head" "Push it with /pr, then run /prm again."
   base=$(pr_field "$number" baseRefName)
   [ "$base" = "$default" ] || stop "#$number is stacked on $base" "Merge the PR for $base first."
-  [ -n "$body" ] && { gh pr edit "$number" --body-file "$body" >/dev/null || exit 1; }
+  [ -n "$body" ] && { pr_edit "$number" "$body" || exit 1; }
 
   mergeable=$(pr_field "$number" mergeable)
   [ "$mergeable" != "CONFLICTING" ] || stop "#$number conflicts with $default" "Rebase or merge $default into $branch, push, then run /prm again."
