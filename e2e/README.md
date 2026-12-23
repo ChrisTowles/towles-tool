@@ -105,7 +105,7 @@ the system **WebKitWebDriver** binary is still required to automate the
 WebKitGTK WebView (macOS needs nothing). Install it once:
 
 ```sh
-sudo apt-get install -y webkit2gtk-driver     # Debian/Ubuntu/Pop!_OS
+sudo apt-get install -y webkitgtk-webdriver   # Ubuntu/Pop!_OS 26.04 (older: webkit2gtk-driver)
 # Fedora 40+: sudo dnf install -y webkit2gtk-driver
 # Arch:       sudo pacman -S webkit2gtk-4.1
 ```

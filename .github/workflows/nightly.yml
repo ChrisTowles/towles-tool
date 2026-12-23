@@ -96,7 +96,7 @@ jobs:
         run: cargo test --workspace
 
   # WebdriverIO regression suite against the real WebKitGTK shell. Needs the
-  # webkit2gtk-driver binary plus a virtual display (xvfb) on top of the app's
+  # webkitgtk-webdriver binary plus a virtual display (xvfb) on top of the app's
   # build prerequisites; `bun run e2e` builds the app with `--features wdio`
   # (which pulls tt-vt, hence zig + ghostty). See e2e/README.md.
   e2e:
@@ -111,7 +111,7 @@ jobs:
           path: /var/cache/apt/archives/*.deb
           key: apt-e2e-deps-${{ runner.os }}
 
-      # Tauri prerequisites + webkit2gtk-driver (the WebKitWebDriver binary the
+      # Tauri prerequisites + webkitgtk-webdriver (the WebKitWebDriver binary the
       # embedded provider automates) + xvfb for a virtual display.
       - name: Install system dependencies
         run: |
@@ -127,7 +127,7 @@ jobs:
             wget \
             file \
             libxdo-dev \
-            webkit2gtk-driver \
+            webkitgtk-webdriver \
             xvfb
 
       - uses: oven-sh/setup-bun@v2

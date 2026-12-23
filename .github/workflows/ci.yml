@@ -123,7 +123,7 @@ jobs:
     # tt-app's NSEvent monitor, the mac terminal path, tt-browser's Chrome
     # lookup. Deliberately ungated: a Linux-only API can be introduced by any
     # crate, so the paths filter that spares rust-app would miss it.
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       GHOSTTY_COMMIT: 521cf2c5d30bd48028ca61546c64e7913764073d
       GHOSTTY_SOURCE_DIR: ${{ github.workspace }}/ghostty-src
@@ -165,7 +165,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          key: macos-14
+          key: macos-15
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       # No exclude list at all, unlike the Linux jobs: they split around
