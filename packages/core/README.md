@@ -40,6 +40,25 @@ target as an argument.
 | `/tt:memories`   | Review your memory files and recommend which to commit into CLAUDE.md. |
 | `/tt:handoff`    | Write a short restart prompt for a fresh agent, copied to your clipboard. |
 
+### Instruction upkeep
+
+Rules written for an older model, and rules that contradict each other, cost
+more than they help. Both commands propose edits and wait for your pick.
+
+| Command         | Description                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `/tt:conflicts` | Find instructions that clash across everything loaded in the session: user and project CLAUDE.md, memory, skills, plugins, hooks. |
+| `/tt:prune`     | Sort every rule into delete, enforce (lint, hook, deny rule, CI), move (skill, nested CLAUDE.md) or keep. |
+
+Run them when you change models, alongside Claude Code's own `/doctor
+prompt-audit`. That one checks wording against the current model's documented
+behavior, but skips settings, hooks and MCP server instructions, so it misses
+clashes with those. The criteria come from Anthropic's
+[Getting the most out of Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/),
+[Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/),
+[Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) and
+[The new rules of context engineering](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/).
+
 ### Landing the work
 
 A ladder: each command is the one before it plus one step. The git and `gh`
