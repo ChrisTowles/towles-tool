@@ -124,7 +124,9 @@ the CLI and the app can consume it.
   pen, text label — whose result is rendered by `annotate` (tiny-skia +
   ab_glyph, same geometry as the preview) into the history and onto the
   clipboard; `tt-clip edit <id>` or Ctrl+E in the picker marks up an existing
-  image. Linux-only past the store and `annotate`; the watcher, windows and
+  image. Each window's `.desktop` entry and icon are self-installed (`launcher`),
+  named after its app id, since that is all a Wayland dock has to find an icon
+  by. Linux-only past the store and `annotate`; the watcher, windows and
   portal are `cfg(target_os = "linux")`.
 - `tt-doctor` — doctor checks logic (the app screen consumes it). Its `disk`
   module is the read-only "State on disk" report: it sizes the state root's

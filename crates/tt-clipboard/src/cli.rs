@@ -7,7 +7,7 @@ use tt_clipboard::editor::{self, Outcome};
 use tt_clipboard::picker::{self, Action};
 use tt_clipboard::query::Query;
 use tt_clipboard::wayland::{self, Capture};
-use tt_clipboard::{Error, Kind, Result, Store, cliphist, portal};
+use tt_clipboard::{Error, Kind, Result, Store, cliphist, launcher, portal};
 
 /// Clipboard history with search and images, for Wayland.
 #[derive(Parser)]
@@ -75,6 +75,12 @@ pub fn main() -> ExitCode {
 }
 
 fn run(command: Command) -> Result<()> {
+    if matches!(
+        command,
+        Command::Watch | Command::Pick { .. } | Command::Shot | Command::Edit { .. }
+    ) {
+        launcher::ensure_installed();
+    }
     match command {
         Command::Watch => watch(),
         Command::Pick { no_paste } => {
