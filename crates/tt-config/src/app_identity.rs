@@ -70,7 +70,7 @@ pub fn task_app_identifier_for_dir(dir: &Path) -> Option<String> {
 pub struct HostPaths {
     /// WebKit's data dir: localStorage, caches, cookies.
     pub webkit_data: PathBuf,
-    /// The `.desktop` launcher `tt-app` self-installs.
+    /// The `.desktop` launcher the binary self-installs.
     pub launcher: PathBuf,
     /// The launcher's 512px icon.
     pub icon: PathBuf,
@@ -80,6 +80,23 @@ impl HostPaths {
     pub fn all(&self) -> [&Path; 3] {
         [&self.webkit_data, &self.launcher, &self.icon]
     }
+
+    /// Write the launcher and its icon, touching disk only where the content
+    /// differs. The icon goes first: a desktop reacts to the launcher appearing.
+    pub fn install_launcher(&self, entry: &str, icon: &[u8]) -> std::io::Result<()> {
+        write_if_changed(&self.icon, icon)?;
+        write_if_changed(&self.launcher, entry.as_bytes())
+    }
+}
+
+fn write_if_changed(path: &Path, contents: &[u8]) -> std::io::Result<()> {
+    if std::fs::read(path).is_ok_and(|existing| existing == contents) {
+        return Ok(());
+    }
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::write(path, contents)
 }
 
 /// `identifier`'s host paths under the user data dir `data_local` — the layout WebKit and
@@ -246,6 +263,16 @@ mod tests {
             paths.icon,
             Path::new("/d/icons/hicolor/512x512/apps/dev.towles.tool.task-x.png")
         );
+    }
+
+    #[test]
+    fn install_launcher_writes_both_files_and_replaces_a_stale_entry() {
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = host_paths_in(tmp.path(), "tt-x");
+        paths.install_launcher("old", b"png").unwrap();
+        paths.install_launcher("new", b"png").unwrap();
+        assert_eq!(std::fs::read(&paths.launcher).unwrap(), b"new");
+        assert_eq!(std::fs::read(&paths.icon).unwrap(), b"png");
     }
 
     #[test]

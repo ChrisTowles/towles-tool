@@ -9,6 +9,8 @@ pub mod annotate;
 pub mod cliphist;
 #[cfg(target_os = "linux")]
 pub mod editor;
+#[cfg(target_os = "linux")]
+pub mod launcher;
 pub mod mime;
 #[cfg(target_os = "linux")]
 pub mod picker;
